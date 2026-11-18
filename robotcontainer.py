@@ -27,11 +27,13 @@ class RobotContainer:
     """
 
     def __init__(self) -> None:
+        self.max_speed_multiplier = 0.1
+        self.max_angular_multiplier = 0.5
         self._max_speed = (
-            1.0 * TunerConstants.speed_at_12_volts
+            self.max_speed_multiplier * TunerConstants.speed_at_12_volts#mutiplier used to be 1.0 not 0.1
         )  # speed_at_12_volts desired top speed
         self._max_angular_rate = rotationsToRadians(
-            0.75
+           self.max_angular_multiplier * 0.75
         )  # 3/4 of a rotation per second max angular velocity
 
         # Setting up bindings for necessary control of the swerve drive platform
