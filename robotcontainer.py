@@ -5,6 +5,7 @@
 #
 
 import commands2
+import wpimath
 from commands2 import cmd
 from commands2.button import CommandXboxController, Trigger
 from commands2.sysid import SysIdRoutine
@@ -27,10 +28,10 @@ class RobotContainer:
     """
 
     def __init__(self) -> None:
-        self.max_speed_multiplier = 0.1
-        self.max_angular_multiplier = 0.5
+        self.max_speed_multiplier = 0.3
+        self.max_angular_multiplier = 1
         self._max_speed = (
-            self.max_speed_multiplier * TunerConstants.speed_at_12_volts#mutiplier used to be 1.0 not 0.1
+            self.max_speed_multiplier * TunerConstants.speed_at_12_volts #mutiplier used to be 1.0 not 0.1
         )  # speed_at_12_volts desired top speed
         self._max_angular_rate = rotationsToRadians(
            self.max_angular_multiplier * 0.75
@@ -73,14 +74,21 @@ class RobotContainer:
             self.drivetrain.apply_request(
                 lambda: (
                     self._drive.with_velocity_x(
-                        -self._joystick.getLeftY() * self._max_speed
+                        -1*wpimath.applyDeadband(
+                        self._joystick.getLeftY(), TunerConstants._steering_deadband) * self._max_speed # removed -1*
                     )  # Drive forward with negative Y (forward)
                     .with_velocity_y(
-                        -self._joystick.getLeftX() * self._max_speed
+                        -1* wpimath.applyDeadband(
+                        self._joystick.getLeftX(),TunerConstants._steering_deadband) * self._max_speed # removed -1*
                     )  # Drive left with negative X (left)
                     .with_rotational_rate(
-                        -self._joystick.getRightX() * self._max_angular_rate
+                        -1* wpimath.applyDeadband(
+                        self._joystick.getRightX(), TunerConstants._steering_deadband) * self._max_angular_rate
                     )  # Drive counterclockwise with negative X (left)
+                    
+                    
+                    # -1* self._joystick.getRightX() * self._max_angular_rate
+
                 )
             )
         )
